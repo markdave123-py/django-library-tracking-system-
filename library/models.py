@@ -1,5 +1,12 @@
 from django.db import models
 from django.contrib.auth.models import User
+from .constants import DEFAULT_DUE_DATE_DAYS
+import datetime
+from django.utils import timezone
+
+# This function calculates the due date for a loan on instance creation time
+def calc_due_date() -> datetime.date:
+    return timezone.now().date() + timezone.timedelta(days=DEFAULT_DUE_DATE_DAYS)
 
 class Author(models.Model):
     first_name = models.CharField(max_length=100)
@@ -41,6 +48,7 @@ class Loan(models.Model):
     loan_date = models.DateField(auto_now_add=True)
     return_date = models.DateField(null=True, blank=True)
     is_returned = models.BooleanField(default=False)
+    due_date = models.DateField(default=calc_due_date) # this computes the due date on instance creation time
 
     def __str__(self):
         return f"{self.book.title} loaned to {self.member.user.username}"
